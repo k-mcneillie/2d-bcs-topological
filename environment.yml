@@ -10,6 +10,8 @@ dependencies:
   - scipy
   - matplotlib
   - torch
+  - h5py
+  - loguru
 
   # Development & repo tooling
   - pip

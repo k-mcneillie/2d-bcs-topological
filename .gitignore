@@ -36,6 +36,7 @@ data/processed/*
 results/figures/*
 results/logs/*
 results/tables/*
+results/runs/
 !results/figures/.gitkeep
 !results/logs/.gitkeep
 !results/tables/.gitkeep
