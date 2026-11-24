@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bcs-pinn"
+version = "0.1.0"
+description = "Physics-informed neural network (PINN) surrogates for the real-space 2D BCS superconductor Hamiltonian with magnetic impurities"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [
+    { name = "Konner McNeillie", email = "110234880+k-mcneillie@users.noreply.github.com" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=2.0.0",
+    "scipy>=1.12.0",
+    "matplotlib>=3.8.0",
+    "torch>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.3.0",
+    "mypy>=1.9.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/k-mcneillie/2d-bcs-topological"
+Documentation = "https://github.com/k-mcneillie/2d-bcs-topological"
+Repository = "https://github.com/k-mcneillie/2d-bcs-topological"
+Issues = "https://github.com/k-mcneillie/2d-bcs-topological/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers --cov=bcs_pinn --cov-report=term-missing --cov-report=xml"
+
+[tool.coverage.run]
+source = ["bcs_pinn"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-exclude = ["src/bernd"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # Error
+    "F",   # Pyflakes
+    "I",   # Isort
+    "B",   # Bugbear
+    "UP",  # Pyupgrade
+    "C90", # Mccabe code complexity
+    "C4",  # Flake8-comprehensions
+    "N",   # PEP8 Naming conventions
+    "SIM", # Flake8-simplify
+    "ARG", # Unused arguments
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

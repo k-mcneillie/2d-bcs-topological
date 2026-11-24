@@ -1,0 +1,23 @@
+name: 2d-bcs-topological
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+
+  # Core scientific stack
+  - numpy
+  - scipy
+  - matplotlib
+  - torch
+
+  # Development & repo tooling
+  - pip
+  - pytest
+  - pytest-cov
+  - ruff
+  - mypy
+
+  # Install the project in editable mode
+  - pip:
+    - -e .
