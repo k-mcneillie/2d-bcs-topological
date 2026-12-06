@@ -55,6 +55,7 @@ python -m bcs_pinn.experiments.subspace --out results/runs/subspace
 python -m bcs_pinn.experiments.subspace --raw-basis --out results/runs/subspace_raw
 python -m bcs_pinn.experiments.preconditioner --out results/runs/preconditioner
 python -m bcs_pinn.experiments.operator_comparison --out results/runs/operator_comparison
+python -m bcs_pinn.experiments.chiral_modes --out results/runs/chiral_modes
 ```
 
 The entry points accept `--seed`, `--epochs`, `--train-cases`,
@@ -94,6 +95,15 @@ history, benchmark CSV tables, numerical outputs and PNG plots.
   solver-aligned loss for each decoder. To compare tailored and original
   checkpoints on the same queries at zero energy, run
   `python -m bcs_pinn.experiments.operator_comparison.diagnose --initial ORIGINAL_RUN --tailored TUNED_RUN --out DIAGNOSTIC`.
+- **Coplanar chiral modes.** An impurity GNN, chain-offset FNO, transformer,
+  and endpoint-conditioned model predict real trial sources in the two
+  chiral sectors. Exact clean chiral lifts reconstruct the 2D fields.
+  Training uses folded Rayleigh quotients of the exact chiral block.
+  Held-out lengths, pitches, lattice sizes and a weak-scattering control
+  are scored against singular triplets from an independent numerical SVD.
+  The benchmark includes random sources, fixed endpoints, direct per-case
+  variational optimisation and a full solve in the lifted space. Use
+  `--rank` and `--repeats` to control trial rank and training seeds.
 
 ## Citation
 
