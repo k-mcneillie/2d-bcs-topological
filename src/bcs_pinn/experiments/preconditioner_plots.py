@@ -104,29 +104,37 @@ def plot_ldos(
     fallbacks: np.ndarray,
     path: Path,
 ) -> None:
-    """Compare spectral predictions and show where any fallback was used."""
+    """Show raw spectral accuracy and where LU replaced any source solve."""
     ldos = -exact.sum(axis=1).imag / np.pi
     predicted = -learned.sum(axis=1).imag / np.pi
     raw_ldos = -raw.sum(axis=1).imag / np.pi
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), layout="constrained")
-    axes[0].plot(energies, ldos, color="black", label="Sparse LU")
-    axes[0].plot(energies, predicted, "--", color="C2", label="Verified learned solve")
+    axes[0].plot(energies, ldos, color="black", label="Sparse LU reference")
+    axes[0].plot(energies, raw_ldos, "--", color="C2", label="Raw learned GMRES")
     mask = fallbacks > 0
     axes[0].scatter(
         energies[mask], ldos[mask], marker="x", color="C3", label="LU fallback"
     )
-    axes[0].set(xlabel=r"$\omega/t$", ylabel="Electron LDOS (1/t)")
+    accepted = exact.size - int(fallbacks.sum())
+    axes[0].set(
+        title=f"GMRES accepted {accepted}/{exact.size} source solves",
+        xlabel=r"$\omega/t$",
+        ylabel="Electron LDOS (1/t)",
+    )
     axes[0].legend(fontsize=8)
-    axes[1].scatter(exact.real.ravel(), learned.real.ravel(), label="Real", s=14)
-    axes[1].scatter(exact.imag.ravel(), learned.imag.ravel(), label="Imaginary", s=14)
+    axes[1].scatter(exact.real.ravel(), raw.real.ravel(), label="Real", s=14)
+    axes[1].scatter(exact.imag.ravel(), raw.imag.ravel(), label="Imaginary", s=14)
     limits = [
-        min(exact.real.min(), exact.imag.min()),
-        max(exact.real.max(), exact.imag.max()),
+        min(exact.real.min(), exact.imag.min(), raw.real.min(), raw.imag.min()),
+        max(exact.real.max(), exact.imag.max(), raw.real.max(), raw.imag.max()),
     ]
     axes[1].plot(limits, limits, color="0.6", linewidth=1)
-    axes[1].set(xlabel="Reference diagonal G", ylabel="Verified diagonal G")
+    axes[1].set(xlabel="Reference diagonal G", ylabel="Raw learned diagonal G")
     axes[1].legend(fontsize=8)
-    for result, label in ((predicted, "Verified"), (raw_ldos, "Before fallback")):
+    for result, label in (
+        (predicted, "With LU fallback"),
+        (raw_ldos, "Before fallback"),
+    ):
         axes[2].semilogy(
             energies, np.maximum(abs(result - ldos), 1e-16), ".-", label=label
         )
