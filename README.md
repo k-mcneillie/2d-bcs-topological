@@ -43,6 +43,39 @@ just test      # run the pytest suite with coverage
 just check-all # lint + format check + types + tests
 ```
 
+## Label-free BdG experiments
+
+The experiments use the local `src/bernd` solver and one uniform,
+hard-open square-lattice Hamiltonian with fixed singlet pairing. From the
+repository root, use a fresh output directory for each run.
+
+```bash
+export PYTHONPATH=src MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1
+python -m bcs_pinn.experiments.subspace --out results/runs/subspace
+python -m bcs_pinn.experiments.subspace --raw-basis --out results/runs/subspace_raw
+python -m bcs_pinn.experiments.preconditioner --out results/runs/preconditioner
+```
+
+Both entry points accept `--seed`, `--epochs`, `--train-cases`,
+`--val-cases`, and `--threads`. The defaults use seed 17, 32 epochs, 48
+training configurations and 12 validation configurations on CPU. Each run
+saves a Loguru log, run metadata, the best validation checkpoint, training
+history, benchmark CSV tables, numerical outputs and PNG plots.
+
+- **Subspace.** The network learns four real Majorana trial columns with
+  the trace objective `||HU||²_F / (4 t²)`. By default the clean resolvent
+  propagates trial sources from impurity sites before orthonormalisation.
+  The raw-basis run ablates this step. Evaluation compares reference
+  projectors, Ritz residuals, pole energies and low-energy LDOS. The
+  refinement plot compares learned, random and clean-lifted random starts
+  at the same number of inverse-filter steps where applicable.
+- **Preconditioner.** The network learns a complex-linear correction to
+  the clean resolvent using the shifted-system residual. Benchmarks compare
+  bare, clean and learned GMRES with sparse LU and exact impurity
+  scattering. The timing tables include setup and any LU fallback for the
+  learned solver. The Green-function maps and LDOS error plots include the
+  raw iterative output so the effect of fallback is visible.
+
 ## Citation
 
 If you use this code, data structures, or methodology in your research, please
