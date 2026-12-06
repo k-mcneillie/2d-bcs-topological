@@ -16,7 +16,7 @@ from bernd.impurities.impurity import Impurity
 from bernd.impurities.texture import apply_texture, optimal_pitch
 from bernd.lattice import Lattice
 
-Family = Literal["helix", "fm", "ring", "disorder"]
+Family = Literal["helix", "fm", "ring", "disorder", "double"]
 ComplexArray = NDArray[np.complex128]
 RealArray = NDArray[np.float64]
 
@@ -78,6 +78,9 @@ def build_case(
         else:
             chain_length = length or int(rng.integers(nx // 3, 3 * nx // 4))
             positions = line(lattice, chain_length)
+        if family == "double":
+            offset = ny // 8
+            positions = [(x, y + dy) for dy in (-offset, offset) for x, y in positions]
         impurities = apply_texture(
             positions,
             "fm" if family == "fm" else "helix",

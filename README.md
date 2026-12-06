@@ -54,9 +54,10 @@ export PYTHONPATH=src MPLBACKEND=Agg OPENBLAS_NUM_THREADS=1
 python -m bcs_pinn.experiments.subspace --out results/runs/subspace
 python -m bcs_pinn.experiments.subspace --raw-basis --out results/runs/subspace_raw
 python -m bcs_pinn.experiments.preconditioner --out results/runs/preconditioner
+python -m bcs_pinn.experiments.operator_comparison --out results/runs/operator_comparison
 ```
 
-Both entry points accept `--seed`, `--epochs`, `--train-cases`,
+The entry points accept `--seed`, `--epochs`, `--train-cases`,
 `--val-cases`, and `--threads`. The defaults use seed 17, 32 epochs, 48
 training configurations and 12 validation configurations on CPU. Each run
 saves a Loguru log, run metadata, the best validation checkpoint, training
@@ -75,6 +76,24 @@ history, benchmark CSV tables, numerical outputs and PNG plots.
   scattering. The timing tables include setup and any LU fallback for the
   learned solver. The Green-function maps and LDOS error plots include the
   raw iterative output so the effect of fallback is visible.
+- **Operator comparison.** The grid encoder, impurity GNN and graph
+  transformer share a clean lift and a Galerkin decoder at matched rank.
+  The direct Neural Green’s Operator predicts a reduced scattering action.
+  The source-linear FNO predicts a correction on the padded lattice.
+  All five train against the same shifted-system residual and are compared
+  on shared hard-open chain, ring, separated-chain and disorder queries.
+  Raw outputs are scored against sparse LU before common impurity-space
+  GMRES refinement. Timing includes one encoding per configuration,
+  frequency setup, verification and any LU fallback. The comparison
+  includes clean, random-lifted and recycled Krylov starts, sparse LU
+  and the exact T-matrix. Use `--rank`, `--repeats` and `--frequencies`
+  to control the matched basis size, number of seeds and sweep resolution.
+  The `--tuned` variant uses a wider geometry and source sampler, a
+  minimum-residual decoder for the projected models, and explicit
+  impurity-source reconstruction for the NGO and FNO. It uses a
+  solver-aligned loss for each decoder. To compare tailored and original
+  checkpoints on the same queries at zero energy, run
+  `python -m bcs_pinn.experiments.operator_comparison.diagnose --initial ORIGINAL_RUN --tailored TUNED_RUN --out DIAGNOSTIC`.
 
 ## Citation
 

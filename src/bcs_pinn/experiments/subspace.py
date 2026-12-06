@@ -37,20 +37,22 @@ def trial_basis(raw: Tensor, mask: Tensor, inverse: Tensor | None) -> Tensor:
     """Orthonormalise real Majorana trials, optionally lifting impurity sources."""
     transform = majorana_transform()
     ny, nx = mask.shape
+    rank = raw.shape[-1]
     if inverse is not None:
         source = transform @ (raw * mask[..., None, None]).to(torch.complex128)
         # iG₀(iη) commutes with particle–hole conjugation.
         propagated = 1j * apply_clean_torch(source, inverse)
         raw = (transform.mH @ propagated).real
-    q, _ = torch.linalg.qr(raw.reshape(-1, RANK), mode="reduced")
-    return torch.matmul(transform, q.reshape(ny, nx, 4, RANK).to(torch.complex128))
+    q, _ = torch.linalg.qr(raw.reshape(-1, rank), mode="reduced")
+    return torch.matmul(transform, q.reshape(ny, nx, 4, rank).to(torch.complex128))
 
 
 class SubspaceNetwork(nn.Module):
     """Grid message passing with a coarse level and a real Majorana output."""
 
-    def __init__(self) -> None:
+    def __init__(self, rank: int = RANK) -> None:
         super().__init__()
+        self.rank = rank
         width = 20
         self.local = nn.Sequential(nn.Conv2d(10, width, 3, padding=1), nn.SiLU())
         self.coarse = nn.Sequential(
@@ -62,11 +64,15 @@ class SubspaceNetwork(nn.Module):
         self.output = nn.Sequential(
             nn.Conv2d(2 * width, width, 3, padding=1),
             nn.SiLU(),
-            nn.Conv2d(width, 4 * RANK, 1),
+            nn.Conv2d(width, 4 * rank, 1),
         )
 
     def forward(self, features: Tensor, inverse: Tensor | None = None) -> Tensor:
         """Return an orthonormal Nambu basis from real Majorana columns."""
+        return trial_basis(self.trial_columns(features), features[4], inverse)
+
+    def trial_columns(self, features: Tensor) -> Tensor:
+        """Return the grid encoder's unnormalised real Majorana columns."""
         local: Tensor = self.local(features.unsqueeze(0))
         pooled: Tensor = self.coarse(functional.avg_pool2d(local, 4, ceil_mode=True))
         coarse = functional.interpolate(
@@ -74,8 +80,7 @@ class SubspaceNetwork(nn.Module):
         )
         columns: Tensor = self.output(torch.cat((local, coarse), dim=1))
         ny, nx = features.shape[-2:]
-        raw = columns[0].permute(1, 2, 0).reshape(ny, nx, 4, RANK).double()
-        return trial_basis(raw, features[4], inverse)
+        return columns[0].permute(1, 2, 0).reshape(ny, nx, 4, self.rank).double()
 
 
 def trace_loss(model: SubspaceNetwork, case: Case, inverse: Tensor | None) -> Tensor:
@@ -84,7 +89,7 @@ def trace_loss(model: SubspaceNetwork, case: Case, inverse: Tensor | None) -> Te
         *case.shape, 4, 4
     )
     applied = apply_hamiltonian(model(case.features, inverse), onsite, case.params.t)
-    loss: Tensor = applied.abs().square().sum() / (RANK * case.params.t**2)
+    loss: Tensor = applied.abs().square().sum() / (model.rank * case.params.t**2)
     return loss
 
 
