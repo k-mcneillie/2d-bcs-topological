@@ -72,14 +72,20 @@ def save_figure(figure: Figure, path: Path) -> None:
     plt.close(figure)
 
 
-def plot_training(history: Sequence[dict[str, float]], out: Path) -> None:
+def plot_training(
+    history: Sequence[dict[str, float]],
+    out: Path,
+    *,
+    loss_label: str = "Physics loss",
+    signed: bool = False,
+) -> None:
     """Plot loss, gradient norms, learning rate and epoch duration."""
     fig, axes = plt.subplots(2, 2, figsize=(9, 6), layout="constrained")
     epochs = [row["epoch"] for row in history]
     ax = axes[0, 0]
     for split in ("train", "validation"):
-        ax.semilogy(epochs, [row[split] for row in history], label=split.title())
-    ax.set(ylabel="Physics loss")
+        ax.plot(epochs, [row[split] for row in history], label=split.title())
+    ax.set(ylabel=loss_label, yscale="linear" if signed else "log")
     ax.legend()
     for axis, field, label in zip(
         axes.flat[1:],
