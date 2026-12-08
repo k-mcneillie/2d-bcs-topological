@@ -105,6 +105,37 @@ history, benchmark CSV tables, numerical outputs and PNG plots.
   variational optimisation and a full solve in the lifted space. Use
   `--rank` and `--repeats` to control trial rank and training seeds.
 
+## Exact magnetic-impurity inverse design
+
+```bash
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python -m bcs_pinn.experiments.inverse_design \
+  --seed 17 --out results/runs/inverse_design
+```
+
+The benchmark recovers the exchange strength and pitch of a known 150-site
+helix from partial electron LDOS, creates separated end modes on a weakly
+magnetic 40-site chain, and transfers the straight-chain spectra to two
+different open lattice arcs. Differential evolution and multistart L-BFGS-B
+fit a shared exchange strength and pitch for each lattice geometry. The
+150-site recovery assumes known positions and uses noiseless synthetic spectra.
+
+Independent sparse BdG solves check the held-out probe and bias in the recovery.
+The end-mode checks require a lowest positive energy at most `0.002 t`, a next
+positive energy at least `0.065 t`, and at least 68% of each chiral component's
+weight within eight lattice spacings of a distinct endpoint. They also check
+off-impurity weight and repeat the mode checks after a `0.15 rad` spin rotation
+and, separately, a one-site displacement. The CLI saves spectra, exchange
+vectors, timings and acceptance checks as CSV files and exits nonzero if a
+benchmark fails.
+
+For programmatic use, `Scattering.ldos` accepts one exchange vector per
+impurity and can return analytic directional derivatives. `projected_green`
+and `edit_green` support repeated local edits on a set of reserved sites,
+including additions and removals. `spectral_density` gives the orbital-resolved
+local spectrum, `subgap_energies` locates poles inside the clean pairing gap,
+and `ground_state_shift` integrates the fixed-pairing energy difference on the
+imaginary axis.
+
 ## Citation
 
 If you use this code, data structures, or methodology in your research, please
