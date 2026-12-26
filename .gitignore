@@ -27,6 +27,7 @@ venv/
 
 # Third-party physics code (not tracked; refactored locally)
 src/bernd/
+tests/bernd/
 
 # Local data and run outputs (keep .gitkeep placeholders)
 data/raw/*

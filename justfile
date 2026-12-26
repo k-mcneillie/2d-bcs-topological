@@ -2,10 +2,6 @@
 default:
     @just --list
 
-# Run the 40x40 ground-truth smoke sweep with plots (needs the local src/bernd)
-smoke:
-    PYTHONPATH=src python -m bernd.sweep src/bernd/configs/smoke_40x40.toml
-
 # Run all quality gates (Lint, Format, Types, Tests)
 check-all: lint format-check type-check test
 
